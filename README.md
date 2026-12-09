@@ -30,7 +30,67 @@ STEP-8: Repeat the above steps to generate the entire cipher text.
 
 
 ## PROGRAM
+```
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
 
+char table[26][26];
+
+/* STEP 1-3: build the 26x26 Vigenere table; each row is the previous row shifted left by one */
+void buildTable() {
+    for (int i = 0; i < 26; i++)
+        for (int j = 0; j < 26; j++)
+            table[i][j] = 'A' + (i + j) % 26;
+}
+
+int main() {
+    char text[200], keyword[100], plain[200], key[100], cipher[200];
+    int n = 0, k = 0;
+
+    buildTable();
+
+    /* STEP 4: read plain text and keyword */
+    printf("Enter the plain text: ");
+    fgets(text, sizeof(text), stdin);
+    printf("Enter the keyword: ");
+    fgets(keyword, sizeof(keyword), stdin);
+
+    /* keep only letters, convert to uppercase */
+    for (int i = 0; text[i]; i++)
+        if (isalpha((unsigned char)text[i]))
+            plain[n++] = toupper((unsigned char)text[i]);
+    plain[n] = '\0';
+
+    for (int i = 0; keyword[i]; i++)
+        if (isalpha((unsigned char)keyword[i]))
+            key[k++] = toupper((unsigned char)keyword[i]);
+    key[k] = '\0';
+
+    if (k == 0 || n == 0) {
+        printf("Plain text and keyword must contain letters.\n");
+        return 1;
+    }
+
+    /* STEP 5: repeat the keyword to match the length of the plain text */
+    char fullKey[200];
+    for (int i = 0; i < n; i++)
+        fullKey[i] = key[i % k];
+    fullKey[n] = '\0';
+
+    /* STEP 6-8: row = plain text letter, column = key letter; junction gives the cipher letter */
+    for (int i = 0; i < n; i++)
+        cipher[i] = table[plain[i] - 'A'][fullKey[i] - 'A'];
+    cipher[n] = '\0';
+
+    printf("\nPlain text    : %s\n", plain);
+    printf("Repeated key  : %s\n", fullKey);
+    printf("Cipher text   : %s\n", cipher);
+    return 0;
+}
+
+```
 ## OUTPUT
+<img width="595" height="278" alt="image" src="https://github.com/user-attachments/assets/bb294f3b-d764-41c6-ad69-dc0c7b8463be" />
 
 ## RESULT
